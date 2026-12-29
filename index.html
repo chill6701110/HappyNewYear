@@ -23,26 +23,22 @@ article{--field:200px;--pad:24px;text-align:left}
 .heads{padding-left:var(--pad);margin:4px 0 12px;text-shadow:0 1px 5px #000;letter-spacing:1.9px;font-size:11px}
 .heads span+span{text-align:center}
 #list{display:grid;gap:12px}
-.row,#guests{
- border:1px solid #ffffff42;
- border-top-color:#ffffff8a;border-bottom-color:#ffffff54;
- color:#fff;
-}
+#guests{border:1px solid #ffffff24;color:#fff}
 .row{
- position:relative;isolation:isolate;border-radius:26px;padding-block:12px;padding-left:14px;
- background:linear-gradient(108deg,#f6fcff13,transparent 30%,#04204a0d 68%,#c9ddff0f),#00152c29;
+ position:relative;isolation:isolate;color:#fff;border-radius:26px;padding-block:12px;padding-left:14px;
+ background:linear-gradient(118deg,#f6fcff16,#daeaff06 35%,#d1e5ff04 68%,#c9ddff11),#25385438;
  -webkit-backdrop-filter:saturate(125%);backdrop-filter:var(--lens,saturate(125%));
- box-shadow:inset 1px 1px 2px #ffffff38,inset -1px -1px 2px #dcefff26,0 5px 13px #0002;
- transition:border-color .2s
+ box-shadow:0 6px 20px #0000001a;
+ transition:background-color .25s
 }
 .row:before,.row:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
-.row:before{background:radial-gradient(ellipse 52% 80% at var(--light,14%) -37%,#ffffff52,transparent),radial-gradient(ellipse 38% 55% at 86% 126%,#a8cdff38,transparent)}
-.row:after{padding:1px;background:linear-gradient(130deg,#fffe,transparent 13%,transparent 55%,#fff6 85%,transparent);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.row:before{background:radial-gradient(ellipse 52% 80% at var(--light,14%) -37%,#ffffff32,transparent),radial-gradient(ellipse 38% 55% at 86% 126%,#a8cdff22,transparent)}
+.row:after{padding:1px;background:linear-gradient(155deg,#ffffff47,transparent 23%,transparent 69%,#d6ecff26 93%,transparent);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .row label,.row .pick{text-shadow:0 1px 5px #000,0 0 12px #001126}
 #guests{-webkit-backdrop-filter:saturate(120%);backdrop-filter:saturate(120%)}
 label{display:flex;align-items:center;gap:22px;font:500 21px/1.28 "Segoe UI",Arial,sans-serif;letter-spacing:-.02em;text-shadow:0 1px 5px #00112890;cursor:pointer}
-.photo{width:94px;aspect-ratio:1;flex:none;border-radius:50%;background:#dabf8d url(dishes.jpg) var(--x) var(--y)/306% 306% no-repeat;box-shadow:0 0 0 1px #ffffff80,0 4px 12px #0004;transition:transform .3s ease}
-@media(hover:hover){.row:hover{border-color:#ffffff80}.row:hover .photo{transform:scale(1.035)}}
+.photo{width:94px;aspect-ratio:1;flex:none;border-radius:50%;background:#dabf8d url(dishes.jpg) var(--x) var(--y)/306% 306% no-repeat;box-shadow:0 4px 12px #0003;transition:transform .3s ease}
+@media(hover:hover){.row:hover{background-color:#627ea538}.row:hover .photo{transform:scale(1.035)}}
 .pick{position:relative;display:flex;align-items:center;justify-content:center;padding:8px 26px 8px 10px;min-height:48px;text-align:center;font-weight:600;line-height:1.2;background:#07152650;border:1px solid #ffffff38;border-radius:15px;color:#fff;font-weight:500;transition:background .2s,border-color .2s}
 .pick:after{content:"";position:absolute;right:15px;top:43%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-50%) rotate(45deg);pointer-events:none}
 .pick{font-family:inherit;font-size:16px;cursor:pointer}
@@ -241,7 +237,7 @@ function makeLenses(){
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const dx=x+.5-w/2,dy=y+.5-h/2,ax=Math.abs(dx)-w/2+r,ay=Math.abs(dy)-h/2+r
     let u=Math.max(ax,0),v=Math.max(ay,0),len=Math.hypot(u,v)
-    const depth=r-len-Math.min(0,Math.max(ax,ay)),t=Math.max(0,1-depth/13)
+    const depth=r-len-Math.min(0,Math.max(ax,ay)),t=Math.max(0,1-depth/10)
     if(len===0){u=+(ax>ay);v=1-u;len=1}
     const k=4*(y*w+x),bend=116*t*t/len
     im.data[k]=128-Math.sign(dx)*u*bend;im.data[k+1]=128-Math.sign(dy)*v*bend
@@ -249,7 +245,7 @@ function makeLenses(){
    }
    c.putImageData(im,0,0)
    const id='lens'+maps.size
-   defs.insertAdjacentHTML('beforeend','<filter id="'+id+'" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="'+canvas.toDataURL()+'" width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter>')
+   defs.insertAdjacentHTML('beforeend','<filter id="'+id+'" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="'+canvas.toDataURL()+'" width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter>')
    maps.set(key,id)
   }
   row.style.setProperty('--lens','url(#'+maps.get(key)+') saturate(125%)')
