@@ -4,11 +4,10 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#fffbef;background:#071528;font:16px/1.5 "Segoe UI",Arial,sans-serif}
-#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:#061221}
-#sky video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:85% center;background:url(park.jpg) 85% center/cover no-repeat}
-#sky:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 6%,#03102155 28%,#03102155 70%,transparent 86%)}
-@media(min-width:981px){main{left:-2.7%}}
-@media(min-width:701px) and (max-width:980px){#sky video{object-position:88% 50%}main{left:-2%}}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#04112311,#04102340),url(winter.jpg) center top/cover no-repeat;background-color:#081629}
+#sky i{position:absolute;top:-10px;background:#fffcf0;border-radius:50%;animation:snow linear infinite;box-shadow:0 0 7px #fff9}
+#sky i:nth-child(3n){filter:blur(2px)}
+@keyframes snow{to{transform:translate(48px,104vh)}}
 @keyframes shine{to{opacity:.3;transform:scale(.7)}}
 @keyframes enter{from{transform:translateY(12px);opacity:0}}
 main{position:relative;width:min(820px,75%);margin:auto;text-align:center;padding:46px 0 36px;animation:enter .6s ease-out}
@@ -52,9 +51,8 @@ output{font-weight:600;font-size:15px;color:#ffdfa3}
 textarea{width:100%;height:130px;margin-top:12px}
 @media(max-width:980px){main{width:89%}article{--field:180px;--pad:16px}label{font-size:19px;gap:15px}.photo{width:84px}}
 @media(max-width:700px){
-#sky video{inset:auto 0 auto auto;top:-28vw;width:424vw;height:238.5vw;object-position:center;background-position:center}
-#sky:after{background:linear-gradient(transparent 17vw,#03101e26 32vw,#051322db 58vw,#07162888 112vw,#061221 210vw)}
-main{width:96%;padding:55vw 0 26px}small,.heads{font-size:10px;letter-spacing:1.6px}small:before,small:after{width:22px}
+#sky{background-size:100% 100%,100% auto;background-image:linear-gradient(transparent,#071528 255px),url(winter.jpg)}
+main{width:96%;padding:35px 0 26px}small,.heads{font-size:10px;letter-spacing:1.6px}small:before,small:after{width:22px}
 h1{font-size:9.1vw;margin:22px auto 15px}p{font-size:14px;padding:0 12px;margin-bottom:18px}
 article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 .heads{margin:1px 0 10px}.row,.heads{gap:6px}
@@ -67,7 +65,7 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 @media(max-width:359px){label{font-size:14px;gap:7px}.photo{width:46px}.pick{font-size:12px}.row{padding-left:6px}article{--pad:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<body><div id="sky" aria-hidden="true"><video muted loop playsinline preload="none" poster="park.jpg" disablepictureinpicture></video></div>
+<body><div id="sky" aria-hidden="true"></div>
 <main><small>✦ &nbsp; Встречаем 2027 &nbsp; ✦</small>
 <h1>Новогоднее <em>меню</em></h1>
 <p>Друзья, как здорово, что мы встречаем Новый год вместе!<br>Давайте решим, кто что приготовит к праздничному столу.</p>
@@ -78,17 +76,8 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 <div id="hint" role="status">Выбор сохраняется в этом браузере. В ссылке будет текущая версия меню.</div></main>
 <div id="guests" role="listbox" tabindex="-1" hidden></div>
 <script>
-const $=s=>document.querySelector(s)
-const film=$('#sky video'), still=matchMedia('(prefers-reduced-motion: reduce)')
-function playWinter(){
- if(still.matches||document.hidden){film.pause();return}
- if(!film.hasAttribute('src'))film.src='winter.mp4'
- film.muted=true
- film.play().catch(()=>{})
-}
-document.addEventListener('visibilitychange',playWinter)
-if(still.addEventListener)still.addEventListener('change',playWinter)
-playWinter()
+const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
+for(let i=0;i<70;i++){let f=document.createElement('i');f.style.cssText='left:'+rand()*100+'%;width:'+(2+rand()*5)+'px;aspect-ratio:1;opacity:'+(rand()*.42+.11)+';animation-duration:'+(7+rand()*17)+'s;animation-delay:-'+rand()*28+'s';sky.append(f)}
 const dishes=['Салат с курицей и ананасом','Рулеты и брускетты','Картофельный гратен с курицей','Тирамису','Павлова','Синабоны','Курица','Напитки','Нарезки']
 const icons=['🥗','🥖','🥘','🍰','🍓','🥐','🍗','🥂','🧀'],people=['Выбрать','Акопяны','Данечек и Настя','Давидик и Тася','Ильшат']
 const key='menu27',hint=$('#hint'),box=$('textarea'),valid=s=>/^[0-4]{9}$/.test(s)
