@@ -24,20 +24,22 @@ article{--field:200px;--pad:24px;text-align:left}
 .heads span+span{text-align:center}
 #list{display:grid;gap:12px}
 .row,#guests{
- border:1px solid #ffffff36;
- border-top-color:#ffffff75;border-left-color:#ffffff55;
- background:linear-gradient(115deg,#ffffff26,transparent 36%,#ffffff08 74%,#b4d7ff21),#122238e8;
- box-shadow:inset 0 1px 1px #ffffff18,inset 0 -1px 1px #ffffff12,0 8px 22px #0002;
+ border:1px solid #ffffff42;
+ border-top-color:#ffffff8a;border-bottom-color:#ffffff54;
  color:#fff;
 }
 .row{
- border-radius:26px;padding-block:12px;padding-left:14px;
- transition:background-color .2s,border-color .2s
+ position:relative;isolation:isolate;border-radius:26px;padding-block:12px;padding-left:14px;
+ background:linear-gradient(108deg,#f6fcff13,transparent 30%,#04204a0d 68%,#c9ddff0f),#00152c29;
+ -webkit-backdrop-filter:saturate(125%);backdrop-filter:var(--lens,saturate(125%));
+ box-shadow:inset 1px 1px 2px #ffffff38,inset -1px -1px 2px #dcefff26,0 5px 13px #0002;
+ transition:border-color .2s
 }
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- .row,#guests{-webkit-backdrop-filter:blur(19px) saturate(145%);backdrop-filter:blur(19px) saturate(145%)}
- .row{background-color:#7892ae24}
-}
+.row:before,.row:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+.row:before{background:radial-gradient(ellipse 52% 80% at var(--light,14%) -37%,#ffffff52,transparent),radial-gradient(ellipse 38% 55% at 86% 126%,#a8cdff38,transparent)}
+.row:after{padding:1px;background:linear-gradient(130deg,#fffe,transparent 13%,transparent 55%,#fff6 85%,transparent);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.row label,.row .pick{text-shadow:0 1px 5px #000,0 0 12px #001126}
+#guests{-webkit-backdrop-filter:saturate(120%);backdrop-filter:saturate(120%)}
 label{display:flex;align-items:center;gap:22px;font:500 21px/1.28 "Segoe UI",Arial,sans-serif;letter-spacing:-.02em;text-shadow:0 1px 5px #00112890;cursor:pointer}
 .photo{width:94px;aspect-ratio:1;flex:none;border-radius:50%;background:#dabf8d url(dishes.jpg) var(--x) var(--y)/306% 306% no-repeat;box-shadow:0 0 0 1px #ffffff80,0 4px 12px #0004;transition:transform .3s ease}
 @media(hover:hover){.row:hover{border-color:#ffffff80}.row:hover .photo{transform:scale(1.035)}}
@@ -46,7 +48,7 @@ label{display:flex;align-items:center;gap:22px;font:500 21px/1.28 "Segoe UI",Ari
 .pick{font-family:inherit;font-size:16px;cursor:pointer}
 .pick[aria-expanded=true]{border-color:#ffe0a4aa;background:#ffffff16}
 .pick[aria-expanded=true]:after{transform:rotate(225deg)}
-#guests{position:fixed;z-index:20;width:min(254px,calc(100vw - 20px));padding:6px;border-radius:18px;background-color:#08192ee8;box-shadow:0 16px 38px #0006;overflow-y:auto;overscroll-behavior:contain;color:#fff;outline:none}
+#guests{position:fixed;z-index:20;width:min(254px,calc(100vw - 20px));padding:6px;border-radius:18px;background-color:#08192eda;box-shadow:0 16px 38px #0006;overflow-y:auto;overscroll-behavior:contain;color:#fff;outline:none}
 #guests:not([hidden]){animation:enter .14s ease-out}
 #guests [role=option]{display:flex;align-items:center;justify-content:space-between;font-size:15px;line-height:1.25;font-weight:500;min-height:45px;padding:8px 13px;border-radius:7px;cursor:pointer}
 #guests .active{background:#ffffff20}
@@ -66,7 +68,8 @@ label{display:flex;align-items:center;gap:22px;font:500 21px/1.28 "Segoe UI",Ari
 
 @media(max-width:980px){main{width:89%}article{--field:180px;--pad:16px}label{font-size:19px;gap:15px}.photo{width:84px}}
 @media(max-width:700px){
-#sky{background-size:100% 100%,100% 100%,100% auto;background-image:radial-gradient(ellipse at 94% 74%,#365d8060,transparent 57%),linear-gradient(#04112333,#07152899 195px,#071528 70%),url(winter.jpg)}
+#sky{background-size:100% 100%,100% 100%,100% auto;background-image:radial-gradient(ellipse at 94% 74%,#365d8060,transparent 57%),linear-gradient(#04112333,#07152866 180px,#071528 68vw),url(winter.jpg)}
+#sky:after{content:"";position:absolute;inset:0;transform:rotate(180deg);background:linear-gradient(#07152844,#071528 66vw),url(winter.jpg) center top/100% auto no-repeat;mask-image:linear-gradient(black,transparent 70vw);z-index:-1}
 main{width:94%;padding:35px 0 26px}small,.heads{font-size:10px;letter-spacing:1.6px}small{font-size:clamp(15px,4.4vw,20px);gap:8px;letter-spacing:1.1px}small span{max-width:23ch}small:before,small:after{width:20px}
 h1{font-size:9.1vw;margin:22px auto 15px}p{font-size:14px;padding:0 12px;margin-bottom:18px}
 article{--field:32%;--pad:10px;padding:0}
@@ -218,4 +221,47 @@ refresh()
 setInterval(()=>{if(!document.hidden)refresh()},1500)
 document.addEventListener('visibilitychange',refresh)
 window.addEventListener('online',refresh)
+
+// Refraction is strongest on the curved perimeter and zero under the text.
+const glassRows=[...document.querySelectorAll('.row')]
+const defs=document.createElementNS('http://www.w3.org/2000/svg','svg')
+defs.style.cssText='position:fixed;width:0;height:0;pointer-events:none'
+defs.setAttribute('aria-hidden','true')
+document.body.append(defs)
+function makeLenses(){
+ const maps=new Map()
+ defs.replaceChildren()
+ for(const row of glassRows){
+  const w=row.offsetWidth,h=row.offsetHeight,r=parseFloat(getComputedStyle(row).borderRadius),key=w+'x'+h
+  if(!w||!h)continue
+  if(!maps.has(key)){
+   const canvas=document.createElement('canvas')
+   canvas.width=w;canvas.height=h
+   const c=canvas.getContext('2d'),im=c.createImageData(w,h)
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const dx=x+.5-w/2,dy=y+.5-h/2,ax=Math.abs(dx)-w/2+r,ay=Math.abs(dy)-h/2+r
+    let u=Math.max(ax,0),v=Math.max(ay,0),len=Math.hypot(u,v)
+    const depth=r-len-Math.min(0,Math.max(ax,ay)),t=Math.max(0,1-depth/13)
+    if(len===0){u=+(ax>ay);v=1-u;len=1}
+    const k=4*(y*w+x),bend=116*t*t/len
+    im.data[k]=128-Math.sign(dx)*u*bend;im.data[k+1]=128-Math.sign(dy)*v*bend
+    im.data[k+2]=128;im.data[k+3]=255
+   }
+   c.putImageData(im,0,0)
+   const id='lens'+maps.size
+   defs.insertAdjacentHTML('beforeend','<filter id="'+id+'" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="'+canvas.toDataURL()+'" width="100%" height="100%" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G"/></filter>')
+   maps.set(key,id)
+  }
+  row.style.setProperty('--lens','url(#'+maps.get(key)+') saturate(125%)')
+ }
+}
+if(window.chrome&&CSS.supports('backdrop-filter','url(#lens0)')){
+ let pending
+ const observer=new ResizeObserver(()=>{clearTimeout(pending);pending=setTimeout(makeLenses,100)})
+ glassRows.forEach(row=>observer.observe(row))
+}
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)for(const row of glassRows){
+ row.onpointermove=e=>{const b=row.getBoundingClientRect();row.style.setProperty('--light',100*(e.clientX-b.left)/b.width+'%')}
+ row.onpointerleave=()=>row.style.removeProperty('--light')
+}
 </script></body></html>
