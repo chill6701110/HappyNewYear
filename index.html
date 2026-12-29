@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101e42"><meta name="robots" content="noindex,nofollow">
+<title>Новогоднее меню · 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101e42;color:#fff9e9;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 95%,#648cb4,transparent 70%),linear-gradient(#0d1837,#244573 70%,#709ac2);z-index:-1}
+#sky svg{position:absolute}#sky i{position:absolute;top:-12px;background:white;border-radius:50%;animation:snow linear infinite}
+@keyframes snow{to{transform:translate(55px,105vh)}}@keyframes swing{from{rotate:-5deg}to{rotate:5deg}}@keyframes blink{to{opacity:.38}}@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+.ball{transform-origin:50% 0;animation:swing 4s ease-in-out infinite alternate}
+main{width:min(728px,94%);margin:auto;text-align:center;padding:46px 0;animation:appear .7s ease-out}
+small,.heads{font:bold 12px/1.5 Arial;letter-spacing:2.4px;text-transform:uppercase}
+small{color:#ffdc94;display:flex;align-items:center;justify-content:center;gap:14px}
+small:before,small:after{content:"";width:57px;height:1px;background:linear-gradient(90deg,transparent,#e6bc74)}small:after{transform:rotate(180deg)}
+h1{font:normal clamp(36px,7vw,75px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:13px 0 16px;text-shadow:0 3px 20px #121e43}
+em{color:#ffda90}p{margin:0 auto 29px;color:#eff5ff;font-size:17px;text-wrap:balance}
+article{background:#fffbf1;color:#172e50;border-radius:24px;padding:27px 38px 20px;outline:1px solid #d5b978aa;outline-offset:-8px;box-shadow:0 25px 65px #09193255;text-align:left}
+.row,.heads{display:grid;grid-template-columns:1fr 202px;align-items:center;gap:12px}
+.heads{color:#875d31;padding-bottom:13px;border-bottom:1px solid #d9c499;letter-spacing:1.9px}
+.heads span+span{padding-left:16px}
+.row{min-height:65px;border-bottom:1px dashed #ded4c2;padding:9px 0}
+label{display:flex;align-items:center;gap:14px;font:20px/1.2 Georgia,serif}
+label b{font:27px "Apple Color Emoji","Segoe UI Emoji",sans-serif;width:36px;text-align:center}
+select,button{cursor:pointer;font:500 15px "Segoe UI",Arial,sans-serif}
+select{appearance:none;width:100%;height:43px;border-radius:12px;padding:0 26px 0 14px;background:transparent;border:1px solid #d9cfba;color:#515e72}
+.pick{position:relative;background:#fffef9;border-radius:12px}
+.pick:after{content:"";position:absolute;right:17px;top:43%;width:7px;height:7px;border:solid #886234;border-width:0 1.6px 1.6px 0;transform:translateY(-50%) rotate(45deg);pointer-events:none}
+select:hover{border-color:#b78a41}select.set{background:#e2efe5;color:#16513b;border-color:#accdbb}option{background:white;color:#16304a}
+footer{display:flex;align-items:center;justify-content:space-between;margin:19px 0 3px;gap:10px}
+button{color:white;background:#ad303b;border:0;border-radius:24px;padding:13px 21px;transition:.2s}
+button:hover{background:#8c1f31;transform:translateY(-2px)}
+output{font-weight:600;font-size:14px}#hint{font-size:13px;margin:17px auto 0;color:#fff;text-shadow:0 1px 5px #0f2449;background:#15294ad9;border-radius:16px;width:fit-content;padding:6px 14px}
+textarea{width:100%;height:130px;margin-top:12px}
+@media(max-width:680px){main{padding-top:88px}article{padding:21px 17px 16px;border-radius:18px;outline-offset:-5px}.row,.heads{grid-template-columns:minmax(0,1fr) 44%;gap:6px}.row{min-height:61px}label{font-size:16px;gap:6px}label b{font-size:20px;width:24px}select{font-size:13px;padding:0 20px 0 7px}.pick:after{right:10px;width:5px;height:5px}.heads,small{font-size:10px}.heads span+span{padding-left:8px}p{font-size:15px;margin-bottom:20px}button{font-size:13px;padding:12px}output{font-size:12px}h1{font-size:9.6vw}.ball{max-width:7vw}}
+@media(max-width:380px){label b{display:none}select{font-size:12px}.row,.heads{grid-template-columns:1fr 48%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<body><div id="sky" aria-hidden="true"></div>
+<main><small>✦ &nbsp; Встречаем 2027 &nbsp; ✦</small>
+<h1>Новогоднее <em>меню</em></h1>
+<p>Друзья, как здорово, что мы встречаем Новый год вместе!<br>Выберите, кто что приготовит, и отправьте меню в наш чат.</p>
+<article><div class="heads"><span>Блюдо</span><span>Кто готовит</span></div>
+<div id="list"></div>
+<footer><output id="count"></output><button id="share">Поделиться меню ↗</button></footer>
+<textarea readonly hidden aria-label="Меню для копирования"></textarea></article>
+<div id="hint" role="status">Выбор сохраняется в этом браузере. В ссылке будет текущая версия меню.</div></main>
+<script>
+const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
+const star='<path fill="#ffe5a0" d="M0 -12Q1 -1 9 0Q1 1 0 12Q-1 1 -9 0Q-1 -1 0 -12"/>'
+for(let i=0;i<48;i++)sky.insertAdjacentHTML('beforeend','<svg viewBox="-12 -12 24 24" style="top:'+rand()*85+'%;left:'+rand()*100+'%;width:'+(5+rand()*17)+'px;animation:blink '+(1+rand()*3)+'s infinite alternate">'+star+'</svg>')
+for(const side of ['left','right']){
+for(const [x,y,w,c] of [[4,175,84,'#bd293e'],[13,89,55,'#dc9f40'],[20,144,36,'#bd293e']]){
+const id=side+x
+sky.insertAdjacentHTML('beforeend',`<svg class="ball" viewBox="-50 0 100 ${y+95}" style="${side}:${x}%;width:${w}px;animation-delay:-${rand()*6}s"><defs><radialGradient id="${id}" cx=".3" cy=".24" r=".8"><stop stop-color="#fff3c8"/><stop offset=".24" stop-color="${c}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="#60203a"/></radialGradient></defs><path stroke="#e5c688" stroke-width="1.5" d="M0 0V${y}"/><g transform="translate(0 ${y})"><rect x="-11" y="-10" width="22" height="16" rx="3" fill="#e9b766"/><circle cy="46" r="46" fill="url(#${id})"/><g transform="translate(0 46)" stroke="#ffedbd" fill="none" stroke-width="2">${Array.from({length:6},(_,i)=>'<path transform="rotate('+i*60+')" d="M0 0V-29M-8 -22L0 -14L8 -22"/>').join('')}</g></g></svg>`)
+}
+let scene=''
+function tree(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path stroke="#233654" stroke-width="7" d="M0 0v-31"/>${[0,1,2,3].map(i=>`<g transform="translate(0 ${-12-i*29}) scale(${1-i*.15})"><path fill="#163955" d="M0 -90L-47 0Q0 15 47 0Z"/><path fill="#deedff" d="M0 -90L-43 -8Q-12 -13 -9 -20Q10 -6 42 -8Z"/></g>`).join('')}</g>`}
+scene+=tree(130,290,1.3)+tree(232,300,1.65)+tree(287,302,1.2)
+scene+='<path fill="#bbd4ed" d="M0 275Q130 238 430 330V450H0Z"/><path fill="#ad514a" d="M67 320V236L127 174L186 236V320Z"/><path fill="#763646" d="M186 236H256V320H186Z"/><path fill="#38496a" d="M127 174H204L261 236H186Z"/><path fill="none" stroke="#edf7ff" stroke-width="14" stroke-linejoin="round" d="M56 241L127 170L190 236H266L206 170H127"/><g fill="#ffda79" stroke="#703445" stroke-width="4"><circle cx="127" cy="224" r="13"/><path d="M87 262h28v33H87zM143 262h28v33H143zM207 260h24v30H207Z"/></g><path stroke="#983f35" stroke-width="2" d="M101 262v33M157 262v33M219 260v30M87 276h28M143 276h28M207 276h24"/><path fill="#e2efff" d="M0 304Q180 291 430 373V450H0Z"/>'
+scene+=tree(23,357,2.2)+tree(266,370,1.12)+tree(321,382,.73)+'<path fill="#f3f8ff" d="M0 349Q156 345 430 430V450H0Z"/>'
+sky.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 430 450" style="bottom:-2px;${side}:0;width:min(32vw,540px);transform:scaleX(${side==='left'?1:-1})">${scene}</svg>`)
+}
+for(let i=0;i<110;i++){let f=document.createElement('i');f.style.cssText='left:'+rand()*100+'%;width:'+(2+rand()*5)+'px;aspect-ratio:1;opacity:'+(rand()*.65+.25)+';animation-duration:'+(7+rand()*17)+'s;animation-delay:-'+rand()*28+'s';sky.append(f)}
+const dishes=['Салат с курицей и ананасом','Рулеты и брускетты','Картофельный гратен с курицей','Тирамису','Павлова','Синабоны','Курица','Напитки','Нарезки']
+const icons=['🥗','🥖','🥘','🍰','🍓','🥐','🍗','🥂','🧀'],people=['Выбрать','Акопяны','Данечек и Настя','Давидик и Тася','Ильшат']
+const key='menu27',hint=$('#hint'),box=$('textarea'),valid=s=>/^[0-4]{9}$/.test(s)
+let state=location.hash.slice(1),local=true
+if(!valid(state)){try{state=localStorage.getItem(key)}catch{}if(!valid(state))state='000000000'}
+const fields=dishes.map((dish,i)=>{
+$('#list').insertAdjacentHTML('beforeend',`<div class="row"><label for="d${i}"><b aria-hidden="true">${icons[i]}</b>${dish}</label><div class="pick"><select id="d${i}" aria-label="Кто готовит — ${dish}">${people.map((p,j)=>'<option value="'+j+'">'+p+'</option>').join('')}</select></div></div>`)
+let s=$('#d'+i);s.value=state[i];s.onchange=update;return s})
+function update(){
+state=fields.map(s=>{s.classList.toggle('set',s.value!=='0');return s.value}).join('')
+let n=state.replaceAll('0','').length
+$('#count').textContent=n===9?'Всё распределили! ✨':'Распределено '+n+' из 9'
+try{localStorage.setItem(key,state)}catch{local=false}
+try{history.replaceState(null,'','#'+state)}catch{}
+box.hidden=true
+hint.textContent=(local?'Выбор сохранён в этом браузере. ':'')+'После изменений поделитесь меню заново.'
+}
+update()
+$('#share').onclick=async()=>{
+let url=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+state:''
+let text='🎄 Новогоднее меню 2027\n\n'+dishes.map((d,i)=>icons[i]+' '+d+' — '+(+state[i]?people[state[i]]:'пока свободно')).join('\n')
+let msg=text+(url?'\n\n'+url:'')
+if(navigator.share){try{await navigator.share({text,...(url?{url}:{})});return}catch(e){if(e.name==='AbortError')return}}
+try{await navigator.clipboard.writeText(msg);hint.textContent=(url?'Меню и ссылка скопированы':'Меню скопировано')+' — вставьте в чат.'}catch{box.value=msg;box.hidden=false;box.select();hint.textContent='Скопируйте выделенный текст и отправьте в чат.'}
+}
+</script></body></html>
