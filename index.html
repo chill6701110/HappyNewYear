@@ -29,13 +29,23 @@ label{display:flex;align-items:center;gap:22px;font:600 22px/1.23 Georgia,serif;
 @media(hover:hover){.row:hover{transform:translateY(-2px)}.row:hover .photo{transform:scale(1.055) rotate(-3deg)}}
 .pick{position:relative;display:flex;align-items:center;justify-content:center;padding:8px 26px 8px 10px;min-height:48px;text-align:center;font-weight:600;line-height:1.2;background:#fffcf6;border:1px solid #bcad94;border-radius:7px;color:#24374a;font-weight:500;transition:background .2s,border-color .2s}
 .pick:after{content:"";position:absolute;right:15px;top:43%;width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-50%) rotate(45deg);pointer-events:none}
-select{position:absolute;inset:0;width:100%;height:100%;font-size:16px;opacity:0;cursor:pointer}
-.pick:focus-within{outline:3px solid #528db9;outline-offset:3px}
-.pick:has(.set){background:#e5eee7;color:#164836;border-color:#94af9d;font-weight:600}
-@media(hover:hover){.pick:hover{border-color:#907043;background:#f8edd9}.pick:has(.set):hover{background:#d9e8dc}button:hover{background:#692032}}
+.pick{font-family:inherit;font-size:16px;cursor:pointer}
+.pick[aria-expanded=true]{border-color:#b28b4b;box-shadow:0 0 0 2px #dbb46e45}
+.pick[aria-expanded=true]:after{transform:rotate(225deg)}
+#guests{position:fixed;z-index:20;width:min(254px,calc(100vw - 20px));padding:6px;border:1px solid #ccac71;border-radius:13px;background:#fffcf4;box-shadow:0 12px 30px #04122645,0 2px 6px #04122626;overflow-y:auto;overscroll-behavior:contain;color:#17283f;outline:none}
+#guests:not([hidden]){animation:enter .14s ease-out}
+#guests [role=option]{display:flex;align-items:center;justify-content:space-between;font-size:15px;line-height:1.25;font-weight:500;min-height:45px;padding:8px 13px;border-radius:7px;cursor:pointer}
+#guests .active{background:#f5e8ce}
+#guests [aria-selected=true]{color:#164836;background:#e5eee7;font-weight:600}
+#guests [aria-selected=true]:after{content:"";width:6px;height:12px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:5px}
+#guests:focus-visible .active{box-shadow:inset 0 0 0 1px #b28b4b}
+#guests #guest0{border-top:1px solid #dfcfb1;border-radius:0 0 6px 6px;margin-top:4px;color:#86273b;font-size:14px}
+.pick:focus-visible{outline:3px solid #528db9;outline-offset:3px}
+.pick.set{background:#e5eee7;color:#164836;border-color:#94af9d;font-weight:600}
+@media(hover:hover){.pick:hover{border-color:#907043;background:#f8edd9}.pick.set:hover{background:#d9e8dc}#share:hover{background:#692032}}
 footer{display:flex;align-items:center;justify-content:space-between;margin:22px 6px 6px;gap:10px}
-button{color:#fffaf0;background:#88283b;border:1px solid #be777a;cursor:pointer;font:500 16px "Segoe UI",Arial,sans-serif;border-radius:7px;padding:13px 22px;transition:background .2s}
-button:active{transform:translateY(2px)}
+#share{color:#fffaf0;background:#88283b;border:1px solid #be777a;cursor:pointer;font:500 16px "Segoe UI",Arial,sans-serif;border-radius:7px;padding:13px 22px;transition:background .2s}
+#share:active{transform:translateY(2px)}
 output{font-weight:600;font-size:15px;color:#ffdfa3}
 #hint{font-size:14px;margin:17px auto 0;color:#fff;text-shadow:0 1px 5px #000;background:#07162dd9;border-radius:16px;width:fit-content;padding:6px 14px}
 textarea{width:100%;height:130px;margin-top:12px}
@@ -50,7 +60,7 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 #list{gap:10px}label{font-size:clamp(15px,4vw,19px);gap:10px;overflow-wrap:anywhere}
 .photo{width:clamp(56px,17vw,85px)}
 .pick{font-size:13px;padding:6px 17px 6px 4px;min-height:44px;border-radius:7px}
-.pick:after{right:8px;width:5px;height:5px}footer{margin:16px 3px 4px}button{font-size:13px;padding:11px 12px}output,#hint{font-size:12px}
+.pick:after{right:8px;width:5px;height:5px}footer{margin:16px 3px 4px}#share{font-size:13px;padding:11px 12px}output,#hint{font-size:12px}
 }
 @media(max-width:359px){label{font-size:14px;gap:7px}.photo{width:46px}.pick{font-size:12px}.row{padding-left:6px}article{--pad:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -64,6 +74,7 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 <footer><output id="count"></output><button id="share">Поделиться меню ↗</button></footer>
 <textarea readonly hidden aria-label="Меню для копирования"></textarea></article>
 <div id="hint" role="status">Выбор сохраняется в этом браузере. В ссылке будет текущая версия меню.</div></main>
+<div id="guests" role="listbox" tabindex="-1" hidden></div>
 <script>
 const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
 for(let i=0;i<70;i++){let f=document.createElement('i');f.style.cssText='left:'+rand()*100+'%;width:'+(2+rand()*5)+'px;aspect-ratio:1;opacity:'+(rand()*.42+.11)+';animation-duration:'+(7+rand()*17)+'s;animation-delay:-'+rand()*28+'s';sky.append(f)}
@@ -73,10 +84,86 @@ const key='menu27',hint=$('#hint'),box=$('textarea'),valid=s=>/^[0-4]{9}$/.test(
 let state=location.hash.slice(1),local=true
 if(!valid(state)){try{state=localStorage.getItem(key)}catch{}if(!valid(state))state='000000000'}
 const fields=dishes.map((dish,i)=>{
-$('#list').insertAdjacentHTML('beforeend',`<div class="row"><label for="d${i}"><span class="photo" aria-hidden="true" style="--x:${i%3*49+1}%;--y:${Math.floor(i/3)*49+1}%"></span>${dish}</label><div class="pick"><span aria-hidden="true"></span><select id="d${i}" aria-label="Кто готовит — ${dish}">${people.map((p,j)=>'<option value="'+j+'">'+p+'</option>').join('')}</select></div></div>`)
-let s=$('#d'+i);s.value=state[i];s.onchange=update;return s})
+$('#list').insertAdjacentHTML('beforeend',`<div class="row"><label for="d${i}"><span class="photo" aria-hidden="true" style="--x:${i%3*49+1}%;--y:${Math.floor(i/3)*49+1}%"></span>${dish}</label><button type="button" class="pick" id="d${i}" aria-haspopup="listbox" aria-controls="guests" aria-expanded="false"></button></div>`)
+let s=$('#d'+i);s.value=state[i];s.onclick=()=>openGuests(s,i)
+s.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openGuests(s,i)}}
+return s})
+const popup=$('#guests')
+let owner=null,active=0,ids=[]
+function closeGuests(restore=false){
+ if(!owner)return
+ const prev=owner
+ owner=null
+ popup.hidden=true
+ prev.setAttribute('aria-expanded','false')
+ if(restore)prev.focus({preventScroll:true})
+}
+function positionGuests(){
+ if(!owner)return
+ const b=owner.getBoundingClientRect()
+ if(b.bottom<0||b.top>innerHeight)return closeGuests()
+ const below=innerHeight-b.bottom-16,above=b.top-16
+ const up=below<popup.scrollHeight+2&&above>below
+ popup.style.maxHeight=Math.max(50,up?above:below)+'px'
+ popup.style.left=Math.max(10,Math.min(innerWidth-popup.offsetWidth-10,b.right-popup.offsetWidth))+'px'
+ popup.style.top=(up?b.top-popup.offsetHeight-6:b.bottom+6)+'px'
+}
+function highlight(n,scroll=true){
+ active=(n+ids.length)%ids.length
+ const item=popup.children[active]
+ for(const child of popup.children)child.classList.toggle('active',child===item)
+ popup.setAttribute('aria-activedescendant',item.id)
+ if(scroll){
+  if(item.offsetTop<popup.scrollTop)popup.scrollTop=item.offsetTop
+  if(item.offsetTop+item.offsetHeight>popup.scrollTop+popup.clientHeight)popup.scrollTop=item.offsetTop+item.offsetHeight-popup.clientHeight
+ }
+}
+function choose(n){
+ owner.value=String(ids[n])
+ closeGuests(true)
+ update()
+}
+function openGuests(btn,i){
+ if(btn===owner)return closeGuests(true)
+ closeGuests()
+ owner=btn
+ btn.setAttribute('aria-expanded','true')
+ popup.setAttribute('aria-label','Кто готовит — '+dishes[i])
+ ids=[1,2,3,4]
+ if(+btn.value)ids.push(0)
+ popup.replaceChildren()
+ ids.forEach((id,n)=>{
+  const item=document.createElement('div')
+  item.id='guest'+id
+  item.setAttribute('role','option')
+  item.setAttribute('aria-selected',String(+btn.value===id))
+  item.textContent=id?people[id]:'Снять выбор'
+  item.onclick=()=>choose(n)
+  item.onpointermove=e=>{if(e.pointerType==='mouse')highlight(n,false)}
+  popup.append(item)
+ })
+ popup.hidden=false
+ positionGuests()
+ highlight(Math.max(0,ids.indexOf(+btn.value)))
+ popup.focus({preventScroll:true})
+}
+popup.onkeydown=e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.key==='Tab'){closeGuests(true);return}
+ e.preventDefault()
+ if(e.key==='Escape')closeGuests(true)
+ else if(e.key==='Enter'||e.key===' ')choose(active)
+ else if(e.key==='ArrowDown')highlight(active+1)
+ else if(e.key==='ArrowUp')highlight(active-1)
+ else if(e.key==='Home')highlight(0)
+ else if(e.key==='End')highlight(ids.length-1)
+ else if(e.key.length===1){const n=ids.findIndex(id=>people[id].toLowerCase().startsWith(e.key.toLowerCase()));if(n>=0)highlight(n)}
+}
+document.addEventListener('pointerdown',e=>{if(owner&&!popup.contains(e.target)&&!owner.contains(e.target))closeGuests()})
+window.addEventListener('scroll',positionGuests,{passive:true})
+window.addEventListener('resize',positionGuests)
 function update(){
-state=fields.map(s=>{s.previousElementSibling.textContent=people[s.value];s.classList.toggle('set',s.value!=='0');return s.value}).join('')
+state=fields.map(s=>{s.textContent=people[s.value];s.setAttribute('aria-label',dishes[fields.indexOf(s)]+', кто готовит — '+s.textContent);s.classList.toggle('set',s.value!=='0');return s.value}).join('')
 let n=state.replaceAll('0','').length
 $('#count').textContent=n===9?'Всё распределили! ✨':'Распределено '+n+' из 9'
 try{localStorage.setItem(key,state)}catch{local=false}
