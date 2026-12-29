@@ -12,11 +12,11 @@ body{margin:0;color:#fffbef;background:#071528;font:16px/1.5 "Segoe UI",Arial,sa
 @keyframes enter{from{transform:translateY(12px);opacity:0}}
 main{position:relative;width:min(820px,75%);margin:auto;text-align:center;padding:46px 0 36px;animation:enter .6s ease-out}
 small,.heads{font:700 12px/1.5 Arial;letter-spacing:2.5px;text-transform:uppercase;color:#ffdfa3}
-small{display:flex;align-items:center;justify-content:center;gap:14px;text-shadow:0 1px 5px #000}
+small{font-size:clamp(16px,1.65vw,22px);line-height:1.35;letter-spacing:1.6px;text-wrap:balance;display:flex;align-items:center;justify-content:center;gap:14px;text-shadow:0 1px 5px #000}
 small:before,small:after{content:"";width:64px;height:1px;background:linear-gradient(90deg,transparent,#e6bc74)}
 small:after{transform:rotate(180deg)}
 h1{font:normal clamp(38px,6.6vw,82px)/1.13 Georgia,serif;letter-spacing:-.048em;margin:10px 0 14px;text-shadow:0 3px 14px #0009}
-em{color:#ffe0a4;padding-right:.08em}
+h1 span{color:#ffe0a4;padding-right:.08em}
 p{margin:0 auto 28px;color:#fff9ed;font-size:17px;text-wrap:balance;text-shadow:0 2px 4px #000}
 article{--field:200px;--pad:24px;text-align:left}
 .row,.heads{display:grid;grid-template-columns:minmax(0,1fr) var(--field);align-items:center;gap:14px;padding-right:var(--pad)}
@@ -57,16 +57,17 @@ label{display:flex;align-items:center;gap:22px;font:500 21px/1.28 "Segoe UI",Ari
 .pick:focus-visible{outline:3px solid #528db9;outline-offset:3px}
 .pick.set{background:#b5843029;color:#ffe4ad;border-color:#ffdc9580;font-weight:600}
 @media(hover:hover){.pick:hover{border-color:#ffffff88;background:#ffffff1a}.pick.set:hover{background:#d0aa5655}}
-footer{text-align:center;margin:20px 6px 4px}
 
 
-output{font-weight:600;font-size:15px;color:#ffdfa3}
+
+
+#hint:empty{display:none}
 #hint{font-size:14px;margin:6px auto 0;color:#dbe5f1;text-shadow:0 1px 5px #000;padding:0 14px}
 
 @media(max-width:980px){main{width:89%}article{--field:180px;--pad:16px}label{font-size:19px;gap:15px}.photo{width:84px}}
 @media(max-width:700px){
 #sky{background-size:100% 100%,100% 100%,100% auto;background-image:radial-gradient(ellipse at 94% 74%,#365d8060,transparent 57%),linear-gradient(#04112333,#07152899 195px,#071528 70%),url(winter.jpg)}
-main{width:94%;padding:35px 0 26px}small,.heads{font-size:10px;letter-spacing:1.6px}small:before,small:after{width:22px}
+main{width:94%;padding:35px 0 26px}small,.heads{font-size:10px;letter-spacing:1.6px}small{font-size:clamp(15px,4.4vw,20px);gap:8px;letter-spacing:1.1px}small span{max-width:23ch}small:before,small:after{width:20px}
 h1{font-size:9.1vw;margin:22px auto 15px}p{font-size:14px;padding:0 12px;margin-bottom:18px}
 article{--field:32%;--pad:10px;padding:0}
 .heads{margin:1px 0 10px}.row,.heads{gap:6px}
@@ -74,20 +75,20 @@ article{--field:32%;--pad:10px;padding:0}
 #list{gap:10px}label{font-size:clamp(15px,3.9vw,19px);gap:10px;overflow-wrap:anywhere}
 .photo{width:clamp(56px,16vw,85px)}
 .pick{font-size:13px;padding:6px 17px 6px 4px;min-height:44px;border-radius:12px}
-.pick:after{right:8px;width:5px;height:5px}footer{margin:16px 3px 4px}output,#hint{font-size:12px}
+.pick:after{right:8px;width:5px;height:5px}#hint{font-size:12px}
 }
 @media(max-width:359px){label{font-size:14px;gap:7px}.photo{width:46px}.pick{font-size:12px}.row{padding-left:6px}article{--pad:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pick:disabled{opacity:.65;cursor:wait}</style>
 <body><div id="sky" aria-hidden="true"></div>
-<main><small>✦ &nbsp; Встречаем 2027 &nbsp; ✦</small>
-<h1>Новогоднее <em>меню</em></h1>
+<main><small><span>ВСТРЕЧАЕМ НОВЫЙ <wbr>ДЕСЕРТНЫЙ 2027&nbsp;ГОД</span></small>
+<h1>Новогоднее <span>меню</span></h1>
 <p>Друзья, как здорово, что мы встречаем Новый год вместе!<br>Давайте решим, кто что приготовит к праздничному столу.</p>
 <article><div class="heads"><span>Блюдо</span><span>Кто готовит</span></div>
 <div id="list"></div>
-<footer><output id="count"></output></footer>
+
 </article>
-<div id="hint" role="status">Подключаемся к общему меню…</div></main>
+<div id="hint" role="status"></div></main>
 <div id="guests" role="listbox" tabindex="-1" hidden></div>
 <script>
 const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
@@ -179,10 +180,8 @@ window.addEventListener('scroll',positionGuests,{passive:true})
 window.addEventListener('resize',positionGuests)
 function update(){
 state=fields.map(s=>{s.textContent=people[s.value];s.setAttribute('aria-label',dishes[fields.indexOf(s)]+', кто готовит — '+s.textContent);s.classList.toggle('set',s.value!=='0');return s.value}).join('')
-let n=state.replaceAll('0','').length
-$('#count').textContent=n===9?'Всё распределили! ✨':'Распределено '+n+' из 9'
 fields.forEach((f,i)=>{f.disabled=!online||busy.has(i)})
-if(Date.now()>noticeUntil)hint.textContent=busy.size?'Сохраняем выбор…':online?'Общее меню · изменения видны всем гостям':'Нет связи с меню. Переподключаемся…'
+if(Date.now()>noticeUntil)hint.textContent=busy.size?'Сохраняем выбор…':online?'':'Нет связи с меню. Переподключаемся…'
 }
 function note(msg){noticeUntil=Date.now()+4500;hint.textContent=msg}
 async function request(change){
