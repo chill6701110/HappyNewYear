@@ -42,13 +42,13 @@ label{display:flex;align-items:center;gap:22px;font:600 22px/1.23 Georgia,serif;
 #guests #guest0{border-top:1px solid #dfcfb1;border-radius:0 0 6px 6px;margin-top:4px;color:#86273b;font-size:14px}
 .pick:focus-visible{outline:3px solid #528db9;outline-offset:3px}
 .pick.set{background:#e5eee7;color:#164836;border-color:#94af9d;font-weight:600}
-@media(hover:hover){.pick:hover{border-color:#907043;background:#f8edd9}.pick.set:hover{background:#d9e8dc}#share:hover{background:#692032}}
-footer{display:flex;align-items:center;justify-content:space-between;margin:22px 6px 6px;gap:10px}
-#share{color:#fffaf0;background:#88283b;border:1px solid #be777a;cursor:pointer;font:500 16px "Segoe UI",Arial,sans-serif;border-radius:7px;padding:13px 22px;transition:background .2s}
-#share:active{transform:translateY(2px)}
+@media(hover:hover){.pick:hover{border-color:#907043;background:#f8edd9}.pick.set:hover{background:#d9e8dc}}
+footer{text-align:center;margin:20px 6px 4px}
+
+
 output{font-weight:600;font-size:15px;color:#ffdfa3}
 #hint{font-size:14px;margin:17px auto 0;color:#fff;text-shadow:0 1px 5px #000;background:#07162dd9;border-radius:16px;width:fit-content;padding:6px 14px}
-textarea{width:100%;height:130px;margin-top:12px}
+
 @media(max-width:980px){main{width:89%}article{--field:180px;--pad:16px}label{font-size:19px;gap:15px}.photo{width:84px}}
 @media(max-width:700px){
 #sky{background-size:100% 100%,100% auto;background-image:linear-gradient(transparent,#071528 255px),url(winter.jpg)}
@@ -60,7 +60,7 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 #list{gap:10px}label{font-size:clamp(15px,4vw,19px);gap:10px;overflow-wrap:anywhere}
 .photo{width:clamp(56px,17vw,85px)}
 .pick{font-size:13px;padding:6px 17px 6px 4px;min-height:44px;border-radius:7px}
-.pick:after{right:8px;width:5px;height:5px}footer{margin:16px 3px 4px}#share{font-size:13px;padding:11px 12px}output,#hint{font-size:12px}
+.pick:after{right:8px;width:5px;height:5px}footer{margin:16px 3px 4px}output,#hint{font-size:12px}
 }
 @media(max-width:359px){label{font-size:14px;gap:7px}.photo{width:46px}.pick{font-size:12px}.row{padding-left:6px}article{--pad:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -71,16 +71,16 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 <p>Друзья, как здорово, что мы встречаем Новый год вместе!<br>Давайте решим, кто что приготовит к праздничному столу.</p>
 <article><div class="heads"><span>Блюдо</span><span>Кто готовит</span></div>
 <div id="list"></div>
-<footer><output id="count"></output><button id="share">Поделиться меню ↗</button></footer>
-<textarea readonly hidden aria-label="Меню для копирования"></textarea></article>
+<footer><output id="count"></output></footer>
+</article>
 <div id="hint" role="status">Подключаемся к общему меню…</div></main>
 <div id="guests" role="listbox" tabindex="-1" hidden></div>
 <script>
 const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
 for(let i=0;i<70;i++){let f=document.createElement('i');f.style.cssText='left:'+rand()*100+'%;width:'+(2+rand()*5)+'px;aspect-ratio:1;opacity:'+(rand()*.42+.11)+';animation-duration:'+(7+rand()*17)+'s;animation-delay:-'+rand()*28+'s';sky.append(f)}
 const dishes=['Салат с курицей и ананасом','Рулеты и брускетты','Картофельный гратен с курицей','Тирамису','Павлова','Синабоны','Курица','Напитки','Нарезки']
-const icons=['🥗','🥖','🥘','🍰','🍓','🥐','🍗','🥂','🧀'],people=['Выбрать','Акопяны','Данечек и Настя','Давидик и Тася','Ильшат']
-const hint=$('#hint'),box=$('textarea'),endpoint=location.hostname==='chill6701110.github.io'?'https://winter-table-27-akin.senya-akopian0167.chatgpt.site/api/menu':'/api/menu'
+const people=['Выбрать','Акопяны','Данечек и Настя','Давидик и Тася','Ильшат']
+const hint=$('#hint'),endpoint=location.hostname==='chill6701110.github.io'?'https://winter-table-27-akin.senya-akopian0167.chatgpt.site/api/menu':'/api/menu'
 let state='000000000',online=false,fetching=false,noticeUntil=0
 let rev=Array(9).fill(0),saved=Array(9).fill(0),busy=new Set()
 if(/^#[0-4]{9}$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
@@ -186,7 +186,7 @@ async function request(change){
  if(res.status===409)note('Другой гость уже изменил это блюдо. Проверьте выбор.')
 }
 async function saveDish(dish,person){
- busy.add(dish);fields[dish].value=String(person);box.hidden=true;noticeUntil=0;update()
+ busy.add(dish);fields[dish].value=String(person);noticeUntil=0;update()
  try{await request({dish,person,version:rev[dish]})}
  catch{online=false;note('Не удалось подтвердить выбор. Проверьте его после подключения.')}
  finally{busy.delete(dish);fields[dish].value=String(saved[dish]);update()}
@@ -201,11 +201,4 @@ refresh()
 setInterval(()=>{if(!document.hidden)refresh()},1500)
 document.addEventListener('visibilitychange',refresh)
 window.addEventListener('online',refresh)
-$('#share').onclick=async()=>{
-let url='https://chill6701110.github.io/HappyNewYear/'
-let text='🎄 Новогоднее меню 2027\n\n'+dishes.map((d,i)=>icons[i]+' '+d+' — '+(+state[i]?people[state[i]]:'пока свободно')).join('\n')
-let msg=text+(url?'\n\n'+url:'')
-if(navigator.share){try{await navigator.share({text,...(url?{url}:{})});return}catch(e){if(e.name==='AbortError')return}}
-try{await navigator.clipboard.writeText(msg);noticeUntil=Date.now()+4000;hint.textContent=(url?'Меню и ссылка скопированы':'Меню скопировано')+' — вставьте в чат.'}catch{box.value=msg;box.hidden=false;box.select();hint.textContent='Скопируйте выделенный текст и отправьте в чат.'}
-}
 </script></body></html>
