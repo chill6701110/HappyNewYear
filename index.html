@@ -64,7 +64,7 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 }
 @media(max-width:359px){label{font-size:14px;gap:7px}.photo{width:46px}.pick{font-size:12px}.row{padding-left:6px}article{--pad:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+.pick:disabled{opacity:.65;cursor:wait}</style>
 <body><div id="sky" aria-hidden="true"></div>
 <main><small>✦ &nbsp; Встречаем 2027 &nbsp; ✦</small>
 <h1>Новогоднее <em>меню</em></h1>
@@ -73,19 +73,20 @@ article{--field:32%;--pad:10px;padding:13px 8px;border-radius:20px}
 <div id="list"></div>
 <footer><output id="count"></output><button id="share">Поделиться меню ↗</button></footer>
 <textarea readonly hidden aria-label="Меню для копирования"></textarea></article>
-<div id="hint" role="status">Выбор сохраняется в этом браузере. В ссылке будет текущая версия меню.</div></main>
+<div id="hint" role="status">Подключаемся к общему меню…</div></main>
 <div id="guests" role="listbox" tabindex="-1" hidden></div>
 <script>
 const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
 for(let i=0;i<70;i++){let f=document.createElement('i');f.style.cssText='left:'+rand()*100+'%;width:'+(2+rand()*5)+'px;aspect-ratio:1;opacity:'+(rand()*.42+.11)+';animation-duration:'+(7+rand()*17)+'s;animation-delay:-'+rand()*28+'s';sky.append(f)}
 const dishes=['Салат с курицей и ананасом','Рулеты и брускетты','Картофельный гратен с курицей','Тирамису','Павлова','Синабоны','Курица','Напитки','Нарезки']
 const icons=['🥗','🥖','🥘','🍰','🍓','🥐','🍗','🥂','🧀'],people=['Выбрать','Акопяны','Данечек и Настя','Давидик и Тася','Ильшат']
-const key='menu27',hint=$('#hint'),box=$('textarea'),valid=s=>/^[0-4]{9}$/.test(s)
-let state=location.hash.slice(1),local=true
-if(!valid(state)){try{state=localStorage.getItem(key)}catch{}if(!valid(state))state='000000000'}
+const hint=$('#hint'),box=$('textarea'),endpoint=location.hostname==='chill6701110.github.io'?'https://winter-table-27-akin.senya-akopian0167.chatgpt.site/api/menu':'/api/menu'
+let state='000000000',online=false,fetching=false,noticeUntil=0
+let rev=Array(9).fill(0),saved=Array(9).fill(0),busy=new Set()
+if(/^#[0-4]{9}$/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)
 const fields=dishes.map((dish,i)=>{
 $('#list').insertAdjacentHTML('beforeend',`<div class="row"><label for="d${i}"><span class="photo" aria-hidden="true" style="--x:${i%3*49+1}%;--y:${Math.floor(i/3)*49+1}%"></span>${dish}</label><button type="button" class="pick" id="d${i}" aria-haspopup="listbox" aria-controls="guests" aria-expanded="false"></button></div>`)
-let s=$('#d'+i);s.value=state[i];s.onclick=()=>openGuests(s,i)
+let s=$('#d'+i);s.value=state[i];s.disabled=true;s.onclick=()=>openGuests(s,i)
 s.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openGuests(s,i)}}
 return s})
 const popup=$('#guests')
@@ -119,9 +120,9 @@ function highlight(n,scroll=true){
  }
 }
 function choose(n){
- owner.value=String(ids[n])
+ const dish=fields.indexOf(owner),person=ids[n]
  closeGuests(true)
- update()
+ if(saved[dish]!==person)saveDish(dish,person)
 }
 function openGuests(btn,i){
  if(btn===owner)return closeGuests(true)
@@ -166,17 +167,45 @@ function update(){
 state=fields.map(s=>{s.textContent=people[s.value];s.setAttribute('aria-label',dishes[fields.indexOf(s)]+', кто готовит — '+s.textContent);s.classList.toggle('set',s.value!=='0');return s.value}).join('')
 let n=state.replaceAll('0','').length
 $('#count').textContent=n===9?'Всё распределили! ✨':'Распределено '+n+' из 9'
-try{localStorage.setItem(key,state)}catch{local=false}
-try{history.replaceState(null,'','#'+state)}catch{}
-box.hidden=true
-hint.textContent=(local?'Выбор сохранён в этом браузере. ':'')+'После изменений поделитесь меню заново.'
+fields.forEach((f,i)=>{f.disabled=!online||busy.has(i)})
+if(Date.now()>noticeUntil)hint.textContent=busy.size?'Сохраняем выбор…':online?'Общее меню · изменения видны всем гостям':'Нет связи с меню. Переподключаемся…'
 }
-update()
+function note(msg){noticeUntil=Date.now()+4500;hint.textContent=msg}
+async function request(change){
+ const res=await fetch(endpoint,{cache:'no-store',credentials:'omit',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8500):undefined,...(change?{method:'POST',body:JSON.stringify(change)}:{})})
+ if(!res.ok&&res.status!==409)throw Error('offline')
+ const data=await res.json()
+ if(!Array.isArray(data))throw Error('response')
+ for(const {dish,person,version} of data){
+  if(version<=rev[dish])continue
+  if(fields[dish]===owner)closeGuests()
+  saved[dish]=person;rev[dish]=version
+  if(!busy.has(dish))fields[dish].value=String(person)
+ }
+ online=true
+ if(res.status===409)note('Другой гость уже изменил это блюдо. Проверьте выбор.')
+}
+async function saveDish(dish,person){
+ busy.add(dish);fields[dish].value=String(person);box.hidden=true;noticeUntil=0;update()
+ try{await request({dish,person,version:rev[dish]})}
+ catch{online=false;note('Не удалось подтвердить выбор. Проверьте его после подключения.')}
+ finally{busy.delete(dish);fields[dish].value=String(saved[dish]);update()}
+}
+async function refresh(){
+ if(fetching)return
+ fetching=true
+ try{await request()}catch{online=false;closeGuests()}
+ finally{fetching=false;update();if(!online&&Date.now()>noticeUntil){let link=document.createElement('a');link.href=endpoint.replace('/api/menu','/');link.textContent='Открыть общее меню напрямую';link.style.color='#ffdf98';hint.append(' ',link)}}
+}
+refresh()
+setInterval(()=>{if(!document.hidden)refresh()},1500)
+document.addEventListener('visibilitychange',refresh)
+window.addEventListener('online',refresh)
 $('#share').onclick=async()=>{
-let url=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+state:''
+let url='https://chill6701110.github.io/HappyNewYear/'
 let text='🎄 Новогоднее меню 2027\n\n'+dishes.map((d,i)=>icons[i]+' '+d+' — '+(+state[i]?people[state[i]]:'пока свободно')).join('\n')
 let msg=text+(url?'\n\n'+url:'')
 if(navigator.share){try{await navigator.share({text,...(url?{url}:{})});return}catch(e){if(e.name==='AbortError')return}}
-try{await navigator.clipboard.writeText(msg);hint.textContent=(url?'Меню и ссылка скопированы':'Меню скопировано')+' — вставьте в чат.'}catch{box.value=msg;box.hidden=false;box.select();hint.textContent='Скопируйте выделенный текст и отправьте в чат.'}
+try{await navigator.clipboard.writeText(msg);noticeUntil=Date.now()+4000;hint.textContent=(url?'Меню и ссылка скопированы':'Меню скопировано')+' — вставьте в чат.'}catch{box.value=msg;box.hidden=false;box.select();hint.textContent='Скопируйте выделенный текст и отправьте в чат.'}
 }
 </script></body></html>
