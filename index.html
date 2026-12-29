@@ -96,7 +96,7 @@ article{--field:32%;--pad:10px;padding:0}
 <script>
 const $=s=>document.querySelector(s),sky=$('#sky'),rand=Math.random
 for(let i=0;i<70;i++){let f=document.createElement('i');f.style.cssText='left:'+rand()*100+'%;width:'+(2+rand()*5)+'px;aspect-ratio:1;opacity:'+(rand()*.42+.11)+';animation-duration:'+(7+rand()*17)+'s;animation-delay:-'+rand()*28+'s';sky.append(f)}
-const dishes=['Салат с курицей и ананасом','Рулеты и брускетты','Картофельный гратен с курицей','Тирамису','Павлова','Синабоны','Курица','Напитки','Нарезки']
+const dishes=['Салат с курицей и ананасом','Рулеты и брускетты','Картофельный гратен','Тирамису','Павлова','Синабоны','Курица','Напитки','Нарезки']
 const people=['Выбрать','Акопяны','Данечек и Настя','Давидик и Тася','Ильшат']
 const hint=$('#hint'),endpoint=location.hostname==='chill6701110.github.io'?'https://winter-table-27-akin.senya-akopian0167.chatgpt.site/api/menu':'/api/menu'
 let state='000000000',online=false,fetching=false,noticeUntil=0
