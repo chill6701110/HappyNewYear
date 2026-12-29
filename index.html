@@ -81,6 +81,8 @@ article{--field:32%;--pad:10px;padding:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pick:not(.set){border-color:transparent;background:transparent}
 .pick:not(.set):is(:hover,[aria-expanded=true]){color:#ffe0a4}
+.pick:not(.set):after{right:calc(50% - 5px);width:10px;height:10px;top:45%;border-width:0 2px 2px 0}
+.pick:not(.set)[aria-expanded=true]:after{top:55%;transform:translateY(-50%) rotate(225deg)}
 .pick:disabled{opacity:.65;cursor:wait}</style>
 <body><div id="sky" aria-hidden="true"></div>
 <main><small><span>ВСТРЕЧАЕМ НОВЫЙ <wbr>ДЕСЕРТНЫЙ 2027&nbsp;ГОД</span></small>
@@ -181,7 +183,7 @@ document.addEventListener('pointerdown',e=>{if(owner&&!popup.contains(e.target)&
 window.addEventListener('scroll',positionGuests,{passive:true})
 window.addEventListener('resize',positionGuests)
 function update(){
-state=fields.map(s=>{s.textContent=people[s.value];s.setAttribute('aria-label',dishes[fields.indexOf(s)]+', кто готовит — '+s.textContent);s.classList.toggle('set',s.value!=='0');return s.value}).join('')
+state=fields.map(s=>{s.textContent=s.value==='0'?'':people[s.value];s.setAttribute('aria-label',dishes[fields.indexOf(s)]+', кто готовит — '+people[s.value]);s.classList.toggle('set',s.value!=='0');return s.value}).join('')
 fields.forEach((f,i)=>{f.disabled=!online||busy.has(i)})
 if(Date.now()>noticeUntil)hint.textContent=busy.size?'Сохраняем выбор…':online?'':'Нет связи с меню. Переподключаемся…'
 }
